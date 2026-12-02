@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadt-Abenteuer – Erdkunde Klasse 5</title>
+<style>
+:root{--teal:#00a3b4;--teal-d:#007f8c;--teal-l:#e0f6f8;--sign:#f6b800;--sign-d:#d99a00;--ok:#27ae60;--ok-l:#e6f7ec;--no:#e74c3c;--no-l:#fdecea;--ink:#21313c;--muted:#61717d;--bg:#f2fbfc}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.screen{display:none;animation:pop .35s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.chip{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+h1{font-size:2rem;margin:.2em 0;line-height:1.15}
+.hero{background:linear-gradient(160deg,var(--teal),#2bc4d2);color:#fff;border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 6px 0 var(--teal-d)}
+.hero .fox{font-size:4.5rem;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hero p{font-size:1.1rem;margin:.6em 0}
+input.name{font:inherit;font-size:1.15rem;padding:12px 16px;border-radius:14px;border:3px solid #fff;width:100%;max-width:340px;text-align:center;margin:10px 0}
+.btn{font:inherit;font-weight:800;font-size:1.1rem;padding:13px 24px;border-radius:16px;border:none;cursor:pointer;background:var(--sign);color:var(--ink);box-shadow:0 5px 0 var(--sign-d);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sign-d)}
+.btn.teal{background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 #cfdde0}
+.btn:disabled{opacity:.45;cursor:default}
+.center{text-align:center}
+/* Karte */
+.map{display:grid;gap:16px;margin-top:16px}
+.lvl{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 4px 0 #cfdde0;cursor:pointer;border:none;font:inherit;text-align:left;width:100%;color:inherit}
+.lvl.locked{opacity:.55;cursor:default}
+.sign{background:var(--sign);border:4px solid #fff;outline:3px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:900;min-width:120px;text-align:center;font-size:.95rem}
+.lvl .info{flex:1}
+.lvl .t{font-weight:800;font-size:1.1rem}
+.lvl .st{font-size:1.3rem;letter-spacing:2px}
+.lvl .ic{font-size:2rem}
+/* Quiz */
+.bubble{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.bubble .fox{font-size:2.6rem;line-height:1}
+.bubble .txt{background:#fff;border-radius:18px;padding:10px 14px;position:relative;box-shadow:0 3px 0 #cfdde0;font-weight:600;flex:1}
+.bar{height:14px;background:#d8eef1;border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--teal),#3fd0a0);width:0;transition:width .4s;border-radius:999px}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 5px 0 #cfdde0}
+.qn{color:var(--muted);font-weight:700;font-size:.9rem}
+.q{font-size:1.25rem;font-weight:800;margin:.3em 0 .8em}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:1.05rem;text-align:left;padding:14px 16px;border-radius:14px;border:3px solid #dbe6e9;background:#fff;cursor:pointer;color:inherit;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--teal);background:var(--teal-l)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-l)}
+.opt.wrong{border-color:var(--no);background:var(--no-l);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf .opt{text-align:center;font-size:1.2rem;font-weight:800}
+.fb{display:none;margin-top:14px;padding:12px 14px;border-radius:14px;font-weight:600}
+.fb.show{display:block;animation:pop .3s}
+.fb.ok{background:var(--ok-l);border-left:6px solid var(--ok)}
+.fb.no{background:var(--no-l);border-left:6px solid var(--no)}
+.fb .head{font-size:1.15rem;font-weight:900;display:block;margin-bottom:4px}
+.streak{display:inline-block;margin-top:6px;background:#fff3d1;border-radius:999px;padding:3px 10px;font-weight:800}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+.hint{display:none;margin-top:10px;background:#fff8e1;border-radius:12px;padding:10px 12px;font-weight:600}
+.hint.show{display:block}
+/* Haus */
+.house{max-width:430px;margin:0 auto}
+.roof{height:50px;width:100%;background:#b5533c;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.floor{display:flex;align-items:center;gap:10px;background:#f1e3c8;border:3px solid #a38a63;border-top:none;padding:10px}
+.floor:first-of-type{border-top:3px solid #a38a63}
+.floor .fl{font-weight:800;font-size:.8rem;width:84px;flex:none}
+.wins{display:flex;gap:6px;flex:none}
+.wins i{width:18px;height:22px;background:#9fd3ef;border:2px solid #6d5a3e;display:block}
+.wins i.door{background:#7a4d2b;height:26px}
+.floor select{flex:1;min-width:0;font:inherit;font-size:.95rem;padding:8px;border-radius:10px;border:3px solid #dbe6e9;background:#fff;font-weight:700;color:var(--ink)}
+.floor select.right{border-color:var(--ok);background:var(--ok-l)}
+.floor select.wrong{border-color:var(--no);background:var(--no-l)}
+.street{height:12px;background:#7d8c93;border-radius:0 0 8px 8px}
+/* Zuordnen */
+.match{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mt{font:inherit;font-weight:700;padding:12px;border-radius:14px;border:3px solid #dbe6e9;background:#fff;cursor:pointer;text-align:left;color:inherit;font-size:.98rem}
+.mt.term{background:#fff7da;border-color:#f0d98a;font-weight:900}
+.mt.sel{border-color:var(--teal);background:var(--teal-l);transform:scale(1.03)}
+.mt.done{border-color:var(--ok);background:var(--ok-l);cursor:default}
+.mt.bad{border-color:var(--no);background:var(--no-l);animation:shake .4s}
+/* Level geschafft */
+.big{font-size:3.4rem;letter-spacing:6px;margin:6px 0}
+.big .off{filter:grayscale(1);opacity:.3}
+/* Urkunde */
+.cert{background:#fffdf5;border:10px double var(--sign);border-radius:18px;padding:28px 22px;text-align:center;position:relative}
+.cert h2{font-size:2rem;margin:.1em 0;color:var(--teal-d)}
+.cert .nm{font-size:1.8rem;font-weight:900;border-bottom:3px dotted var(--ink);display:inline-block;padding:0 20px;margin:10px 0}
+.cert .badge{font-size:1.3rem;font-weight:900;background:var(--sign);display:inline-block;padding:8px 18px;border-radius:999px;margin:10px 0}
+.small{font-size:.9rem;color:var(--muted)}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:520px){.match{grid-template-columns:1fr}.sign{min-width:96px;font-size:.85rem}h1{font-size:1.6rem}}
+@media print{body{background:#fff}.noprint,.top{display:none!important}.screen{display:none!important}#cert{display:block!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <div class="top noprint" id="topbar" style="display:none">
+    <span class="chip" id="who">🦊</span>
+    <span class="chip">⭐ <span id="xp">0</span> Punkte</span>
+  </div>
+
+  <!-- START -->
+  <section class="screen on" id="start">
+    <div class="hero">
+      <div class="fox">🦊</div>
+      <h1>Das große Stadt-Abenteuer</h1>
+      <p>Hallo! Ich bin <b>Fips</b>, der Stadtfuchs. Ich kenne jede Gasse in Köln und Düsseldorf.<br>Kommst du mit auf Entdeckungstour?</p>
+      <input class="name" id="nameIn" placeholder="Wie heißt du?" maxlength="30" autocomplete="off">
+      <div><button class="btn" onclick="startGame()">Los geht's! 🚀</button></div>
+      <p class="small" style="color:#e6fbfd;margin-top:14px">Erdkunde Klasse 5 · passend zu Diercke Praxis 1, S. 34–39</p>
+    </div>
+  </section>
+
+  <!-- KARTE -->
+  <section class="screen" id="map">
+    <div class="bubble"><div class="fox">🦊</div><div class="txt" id="mapTxt"></div></div>
+    <div class="map" id="mapList"></div>
+    <div class="center" style="margin-top:20px" id="certBtnBox"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <div class="bubble"><div class="fox" id="qFox">🦊</div><div class="txt" id="qTxt"></div></div>
+    <div class="bar"><div id="qBar"></div></div>
+    <div class="card">
+      <div class="qn" id="qNum"></div>
+      <div class="q" id="qText"></div>
+      <div id="qBody"></div>
+      <div class="hint" id="qHint"></div>
+      <div class="fb" id="qFb"></div>
+      <div class="actions">
+        <button class="btn ghost" id="hintBtn" onclick="showHint()">💡 Tipp von Fips</button>
+        <button class="btn teal" id="nextBtn" onclick="nextQ()" style="display:none">Weiter ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL GESCHAFFT -->
+  <section class="screen" id="done">
+    <div class="card center">
+      <div style="font-size:3.5rem">🦊</div>
+      <h1 id="doneTitle"></h1>
+      <div class="big" id="doneStars"></div>
+      <p style="font-size:1.15rem;font-weight:700" id="doneTxt"></p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn ghost" onclick="playLevel(cur)">🔁 Nochmal spielen</button>
+        <button class="btn" onclick="showMap()">🗺️ Zur Stadtkarte</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- URKUNDE -->
+  <section class="screen" id="cert">
+    <div class="cert">
+      <div style="font-size:3rem">🏆</div>
+      <h2>URKUNDE</h2>
+      <div>Hiermit wird bestätigt, dass</div>
+      <div class="nm" id="cName"></div>
+      <div>das große Stadt-Abenteuer erfolgreich gemeistert hat!</div>
+      <div class="big" id="cStars" style="font-size:2rem;letter-spacing:normal"></div>
+      <div id="cPts" style="font-weight:800;font-size:1.2rem"></div>
+      <div class="badge" id="cBadge"></div>
+      <p class="small" id="cDate"></p>
+      <p class="small">Gezeichnet: Fips, der Stadtfuchs 🦊</p>
+    </div>
+    <div class="actions noprint" style="justify-content:center">
+      <button class="btn ghost" onclick="showMap()">🗺️ Zur Stadtkarte</button>
+      <button class="btn teal" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <p class="small center noprint">Mach einen Screenshot von deiner Urkunde und zeige ihn deiner Lehrerin oder deinem Lehrer!</p>
+  </section>
+
+</div>
+
+<script>
+const LEVELS=[
+{title:"Die City",sign:"City",icon:"🛍️",intro:"Im Stadtzentrum ist immer etwas los! Weißt du, warum so viele Menschen dorthin kommen?",qs:[
+ {t:'mc',q:"Was ist die City?",o:["Ein ruhiges Wohngebiet am Stadtrand","Das Geschäfts-, Kultur- und Verwaltungszentrum einer Großstadt","Ein großer Park zum Erholen"],a:1,h:"Denk an Kaufhäuser, Museen und das Rathaus.",e:"Die City ist das Herz der Großstadt: Hier gibt es Geschäfte, Kaufhäuser, Museen, Theater, das Rathaus und wichtige Behörden."},
+ {t:'mc',q:"Was ist typisch für eine Fußgängerzone?",o:["Hier fahren besonders viele Autos.","Hier gibt es viele Geschäfte und keine Autos.","Hier stehen nur Wohnhäuser."],a:1,h:"Das Wort verrät es schon: Wer darf hier entlanggehen?",e:"In der Fußgängerzone dürfen keine Autos fahren. Dafür gibt es hunderte große und kleine Geschäfte – wie in der Schildergasse in Köln."},
+ {t:'mc',q:"Warum wohnen nur wenige Menschen in der City?",o:["Die Mieten sind sehr hoch.","Es gibt dort keine Häuser.","Wohnen ist dort verboten."],a:0,h:"Überlege, wie viel Geld die Geschäfte für ihre Läden bezahlen.",e:"Weil so viele Kunden kommen, sind die Mieten sehr hoch. Geschäfte zahlen bis zu 200 € pro Quadratmeter – das können sich nur wenige Menschen zum Wohnen leisten."},
+ {t:'mc',q:"Warum kommen täglich so viele Menschen in die City?",o:["Weil es dort besonders ruhig ist","Zum Einkaufen, Arbeiten und für Museen oder Theater","Weil es dort die meisten Bauernhöfe gibt"],a:1,h:"Lies noch einmal, was die Leute in der Befragung (M2) gesagt haben.",e:"Die Menschen kommen zum Einkaufen (riesige Auswahl!), zur Arbeit, zum Studieren oder um Museen und Theater zu besuchen."},
+ {t:'mc',q:"Warum ist die City so gut zu erreichen?",o:["Sie liegt immer auf einem Berg.","Bahnen, Straßenbahnen und Busse fahren dorthin.","Man darf dort überall parken."],a:1,h:"Wie kommen die Zehntausenden morgens nach Köln?",e:"In der City treffen sich viele Bahn-, Straßenbahn- und Buslinien. In Köln fahren die Straßenbahnen sogar im Minutentakt."},
+ {t:'mc',q:"Was ist das Wahrzeichen von Köln?",o:["Der Eiffelturm","Das Brandenburger Tor","Der Kölner Dom"],a:2,h:"Er hat zwei riesige Türme und steht direkt am Hauptbahnhof.",e:"Der Kölner Dom ist das Wahrzeichen der Stadt. Jedes Jahr besuchen ihn sehr viele Menschen aus aller Welt."}
+]},
+{title:"Die Altstadt",sign:"Altstadt",icon:"🏰",intro:"Enge Gassen, alte Häuser … Stimmt es oder stimmt es nicht? Du entscheidest!",qs:[
+ {t:'tf',q:"Die Altstadt ist häufig der älteste Teil einer Stadt.",a:true,e:"Genau – hier hat die Stadt einmal angefangen."},
+ {t:'tf',q:"In der Altstadt gibt es vor allem breite Straßen und große Hochhäuser.",a:false,e:"Typisch für die Altstadt sind kleine, verwinkelte Häuser und schmale Gassen."},
+ {t:'tf',q:"In der Kölner Altstadt findet man sogar Überreste aus der Römerzeit.",a:true,e:"Köln ist sehr alt: Schon die Römer haben hier gebaut."},
+ {t:'tf',q:"Nach Geschäftsschluss ist die Altstadt menschenleer.",a:false,e:"Im Gegenteil: Mit ihren Gaststätten ist die Altstadt auch abends ein beliebter Treffpunkt."},
+ {t:'tf',q:"Die Altstadt ist bei Touristen und Einheimischen beliebt.",a:true,e:"Die malerischen Plätze, kleinen Geschäfte und Gaststätten locken viele Besucher an."}
+]},
+{title:"Ein Haus in der City",sign:"Stockwerke",icon:"🏢",intro:"In der City wird jedes Stockwerk anders genutzt. Werde zum Haus-Detektiv!",qs:[
+ {t:'floors',q:"Was ist in einem typischen Haus in der City wo? Wähle für jedes Stockwerk die passende Nutzung.",floors:[["Oberstes Stockwerk","Wohnungen"],["1. und 2. Obergeschoss","Büros & Praxen"],["Erdgeschoss","Geschäfte"]],opts:["Geschäfte","Büros & Praxen","Wohnungen"],h:"Wo sollen die Kunden direkt von der Straße hineingehen können?",e:"Im Erdgeschoss liegen die Geschäfte – die Kunden laufen direkt daran vorbei. Darüber gibt es oft Büros und Praxen, ganz oben manchmal Wohnungen."},
+ {t:'mc',q:"Woran kannst du von außen erkennen, wie ein Stockwerk genutzt wird?",o:["An der Farbe des Dachs","An Klingelschildern, Schaufenstern und Fenstern","Das kann man nie erkennen."],a:1,h:"Schau dir das Foto vom Wallrafplatz (M1) an: Was hängt neben der Tür?",e:"Klingelschilder (z. B. „Praxis Dr. …“), Schaufenster oder Gardinen verraten dir, was sich in einem Stockwerk befindet."},
+ {t:'mc',q:"Was macht man bei einer Stockwerkskartierung?",o:["Man zählt alle Autos in einer Straße.","Man zeichnet die Stockwerke der Häuser und färbt sie nach ihrer Nutzung ein.","Man malt eine Landkarte von Deutschland."],a:1,h:"Im Wort steckt „Stockwerk“ und „Karte“.",e:"Bei der Stockwerkskartierung zeichnest du jedes Stockwerk einer Straße (z. B. 2 cm pro Stockwerk) und färbst es je nach Nutzung bunt ein."}
+]},
+{title:"Wohnen in der Stadt",sign:"Wohngebiet",icon:"🏘️",intro:"Wo wohnen die Menschen in der Stadt – und wie kommen sie zur Arbeit?",qs:[
+ {t:'mc',q:"Wo sind nachts die meisten Menschen?",o:["In der City","In den Wohngebieten am Stadtrand","Auf der Autobahn"],a:1,h:"Schau dir M1 auf Seite 36 an: Tag und Nacht.",e:"Tagsüber sind viele Menschen in der City (Arbeit, Einkaufen). Nachts sind sie zu Hause in den Wohngebieten – die City ist dann fast leer."},
+ {t:'mc',q:"Was ist typisch für eine Großwohnsiedlung wie Köln-Chorweiler?",o:["Wenige Einfamilienhäuser mit großen Gärten","Viele Menschen wohnen dicht zusammen in Hochhäusern.","Dort gibt es besonders viele Arbeitsplätze."],a:1,h:"Schau dir das Foto M6 auf Seite 37 an.",e:"In einer Großwohnsiedlung leben viele Menschen in hohen Häusern mit vielen Stockwerken. Arbeitsplätze gibt es dort kaum – aber gute Bus- und Bahnverbindungen."},
+ {t:'mc',q:"Für wen hat das Leben in der Stadt Vorteile?",o:["Nur für Kinder","Nur für Erwachsene, die arbeiten","Für Menschen jeden Alters"],a:2,h:"Denk an die Sprechblasen der Familie auf Seite 36.",e:"Kinder finden Sportangebote und Schulen, Erwachsene Arbeit und Geschäfte, ältere Menschen Theater und Museen – die Stadt bietet allen etwas."},
+ {t:'match',q:"Verbinde jeden Begriff mit der richtigen Erklärung. Tippe zuerst auf einen Begriff, dann auf die passende Erklärung.",pairs:[["Rushhour","Hauptverkehrszeit morgens und nachmittags mit vielen Staus"],["ÖPNV","Busse und Bahnen, die alle Menschen nutzen können"],["Carsharing","Man teilt sich ein Auto mit anderen."],["Großwohnsiedlung","Viele Hochhäuser, in denen sehr viele Menschen wohnen"]],h:"ÖPNV heißt: Öffentlicher Personen-Nah-Verkehr.",e:"Mit diesen Fachbegriffen kannst du jetzt wie ein Stadtprofi erklären!"}
+]},
+{title:"Stadtteile",sign:"Stadtteil",icon:"🧩",intro:"Eine Stadt besteht aus vielen Teilen – wie ein Puzzle! Setzt du es zusammen?",qs:[
+ {t:'mc',q:"Was ist ein Stadtteil?",o:["Wie eine kleine Stadt in der Stadt – mit eigenem Namen, Schulen und Geschäften","Ein einzelnes Haus","Ein anderes Wort für Bundesland"],a:0,h:"Lies M4 auf Seite 38.",e:"Stadtteile sind wie kleine Städte in der Stadt: mit eigenem Namen, oft eigenem Zentrum, Schulen, Geschäften und einer Kirche."},
+ {t:'mc',q:"Warum haben viele Stadtteile eigene Namen?",o:["Weil jeder Bürgermeister einen Namen erfinden darf","Weil sie früher eigene Dörfer oder kleine Städte waren","Weil die Namen ausgelost wurden"],a:1,h:"Was war Derendorf vor langer Zeit?",e:"Viele Stadtteile waren früher selbstständige Dörfer. Die Städte wuchsen mit ihnen zusammen – die alten Namen sind geblieben."},
+ {t:'mc',q:"Düsseldorf-Derendorf war früher ein Bauerndorf. Was ließ es so stark wachsen?",o:["Ein großer Wald","Ein Vulkanausbruch","Die Eisenbahn – danach kamen Fabriken und viele Arbeitskräfte"],a:2,h:"Was wurde laut M2 am Dorf vorbei gebaut?",e:"An der Eisenbahn siedelten sich Industriebetriebe an. Sie zogen Arbeitskräfte an, die dort wohnten – aus dem Dorf wurde ein Stadtteil."},
+ {t:'match',q:"Wie wird die Stadt genutzt? Verbinde jedes Gebiet mit der passenden Beschreibung.",pairs:[["City","Geschäfte, Verwaltung und Kultur im Zentrum"],["Wohngebiet","Hier wohnen viele Menschen – oft ruhig und grün."],["Industrie- und Gewerbegebiet","Fabriken und Firmen, z. B. am Hafen, nah an Autobahn und Bahn"],["Erholungsgebiet","Ein großer Park zum Spazieren und Entspannen"]],h:"Lies die Stadtrundfahrt (M1, Seite 38) noch einmal.",e:"Jetzt weißt du, wie unterschiedlich eine Stadt genutzt wird!"}
+]}
+];
+
+const PRAISE=["Super! 🎉","Klasse gemacht! 🌟","Stark! 💪","Genau richtig! ✅","Wow, du bist ein Stadtprofi! 🏙️","Volltreffer! 🎯"];
+const COMFORT=["Nicht schlimm – jetzt weißt du es! 💡","Fast! Lies dir die Erklärung durch. 📖","Kopf hoch, beim nächsten Mal klappt's! 🍀","Fehler gehören zum Lernen dazu! 🌱"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const qMax=q=>q.t==='floors'?q.floors.length:q.t==='match'?q.pairs.length:1;
+const lvlMax=l=>l.qs.reduce((s,q)=>s+qMax(q),0);
+
+let name="", results=LEVELS.map(()=>null), cur=0, qi=0, lvlPts=0, streak=0;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+function xpTotal(){return results.reduce((s,r)=>s+(r?r.pts:0),0);}
+function updTop(extra){document.getElementById('xp').textContent=xpTotal()+(extra||0);}
+function starsTxt(n){let s='';for(let i=0;i<3;i++)s+=i<n?'⭐':'<span class="off">⭐</span>';return s;}
+
+function startGame(){
+  name=document.getElementById('nameIn').value.trim()||"Stadtentdecker:in";
+  document.getElementById('who').textContent="🦊 "+name;
+  document.getElementById('topbar').style.display='flex';
+  showMap();
+}
+
+function showMap(){
+  updTop();
+  const done=results.filter(Boolean).length;
+  document.getElementById('mapTxt').innerHTML = done===0
+    ? "Hallo <b>"+name+"</b>! Hier ist unsere Stadtkarte. Fang mit dem ersten Level an – die nächsten schalten sich frei! 🗝️"
+    : done<LEVELS.length ? "Toll, schon <b>"+done+" von "+LEVELS.length+"</b> Levels geschafft! Weiter geht's! 💪"
+    : "WOW, "+name+"! Du hast alle Levels geschafft! Hol dir deine Urkunde! 🏆";
+  const list=document.getElementById('mapList'); list.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const open=i===0||results[i-1];
+    const b=document.createElement('button');
+    b.className='lvl'+(open?'':' locked');
+    b.innerHTML='<span class="sign">'+l.sign+'</span><span class="info"><span class="t">Level '+(i+1)+': '+l.title+'</span><br>'+
+      (results[i]?'<span class="st">'+starsTxt(results[i].stars)+'</span>':open?'<span class="small">Bereit zum Start!</span>':'<span class="small">🔒 Noch gesperrt</span>')+
+      '</span><span class="ic">'+(open?l.icon:'🔒')+'</span>';
+    if(open) b.onclick=()=>playLevel(i);
+    list.appendChild(b);
+  });
+  document.getElementById('certBtnBox').innerHTML = done===LEVELS.length ? '<button class="btn" onclick="showCert()">🏆 Urkunde abholen</button>' : '';
+  show('map');
+}
+
+function playLevel(i){cur=i;qi=0;lvlPts=0;streak=0;
+  document.getElementById('qTxt').innerHTML="<b>Level "+(i+1)+": "+LEVELS[i].title+"</b><br>"+LEVELS[i].intro;
+  renderQ();show('quiz');}
+
+function renderQ(){
+  const L=LEVELS[cur], q=L.qs[qi];
+  document.getElementById('qBar').style.width=(100*qi/L.qs.length)+'%';
+  document.getElementById('qNum').textContent="Frage "+(qi+1)+" von "+L.qs.length;
+  document.getElementById('qText').textContent=q.q;
+  const fb=document.getElementById('qFb'); fb.className='fb'; fb.innerHTML='';
+  const hint=document.getElementById('qHint'); hint.className='hint'; hint.textContent=q.h?("🦊 Fips flüstert: "+q.h):'';
+  document.getElementById('hintBtn').style.display=q.h?'inline-block':'none';
+  document.getElementById('nextBtn').style.display='none';
+  const body=document.getElementById('qBody'); body.innerHTML='';
+  if(q.t==='mc') renderMC(q,body);
+  else if(q.t==='tf') renderTF(q,body);
+  else if(q.t==='floors') renderFloors(q,body);
+  else renderMatch(q,body);
+}
+function showHint(){document.getElementById('qHint').classList.add('show');}
+
+function finish(pts,max,expl){
+  lvlPts+=pts; updTop(lvlPts);
+  const full=pts===max;
+  streak = full ? streak+1 : 0;
+  const fb=document.getElementById('qFb');
+  fb.className='fb show '+(full?'ok':'no');
+  let head = full ? pick(PRAISE) : (pts>0 ? "Teilweise richtig – "+pts+" von "+max+"! 👍" : pick(COMFORT));
+  fb.innerHTML='<span class="head">'+head+'</span>'+expl+(streak>=3?'<br><span class="streak">🔥 '+streak+' richtig hintereinander!</span>':'');
+  document.getElementById('qFox').textContent = full ? '😺' : '🦊';
+  setTimeout(()=>document.getElementById('qFox').textContent='🦊',1200);
+  document.getElementById('hintBtn').style.display='none';
+  const nb=document.getElementById('nextBtn'); nb.style.display='inline-block';
+  nb.textContent = qi===LEVELS[cur].qs.length-1 ? 'Level beenden 🏁' : 'Weiter ➜';
+  if(full) miniBurst();
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderMC(q,body){
+  const order=shuffle(q.o.map((_,i)=>i));
+  const box=document.createElement('div'); box.className='opts';
+  order.forEach(i=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=q.o[i];
+    b.onclick=()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      const ok=i===q.a; b.classList.add(ok?'right':'wrong');
+      if(!ok) box.children[order.indexOf(q.a)].classList.add('right');
+      finish(ok?1:0,1,q.e);
+    };
+    box.appendChild(b);
+  });
+  body.appendChild(box);
+}
+function renderTF(q,body){
+  const box=document.createElement('div'); box.className='tf';
+  [[true,'✅ Stimmt'],[false,'❌ Stimmt nicht']].forEach(([v,t])=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=t;
+    b.onclick=()=>{
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      const ok=v===q.a; b.classList.add(ok?'right':'wrong');
+      if(!ok) box.children[q.a?0:1].classList.add('right');
+      finish(ok?1:0,1,q.e);
+    };
+    box.appendChild(b);
+  });
+  body.appendChild(box);
+}
+function renderFloors(q,body){
+  let h='<div class="house"><div class="roof"></div>';
+  q.floors.forEach(([lab],i)=>{
+    const isEG=i===q.floors.length-1;
+    h+='<div class="floor"><span class="fl">'+lab+'</span><span class="wins">'+(isEG?'<i></i><i class="door"></i><i></i>':'<i></i><i></i><i></i>')+'</span>'+
+       '<select data-i="'+i+'"><option value="">Was ist hier? 🤔</option>'+q.opts.map(o=>'<option>'+o+'</option>').join('')+'</select></div>';
+  });
+  h+='<div class="street"></div></div><div class="center" style="margin-top:14px"><button class="btn teal" id="floorChk">Prüfen 🔍</button></div>';
+  body.innerHTML=h;
+  document.getElementById('floorChk').onclick=function(){
+    const sels=body.querySelectorAll('select');
+    if([...sels].some(s=>!s.value)){alertFox("Wähle erst für jedes Stockwerk etwas aus! 😉");return;}
+    let p=0; sels.forEach(s=>{const ok=s.value===q.floors[+s.dataset.i][1]; s.classList.add(ok?'right':'wrong'); s.disabled=true; if(ok)p++;});
+    this.disabled=true;
+    finish(p,q.floors.length,q.e);
+  };
+}
+function alertFox(t){const h=document.getElementById('qHint');h.textContent="🦊 "+t;h.classList.add('show');}
+function renderMatch(q,body){
+  const wrap=document.createElement('div'); wrap.className='match';
+  const cl=document.createElement('div'); cl.className='col';
+  const cr=document.createElement('div'); cr.className='col';
+  let sel=null, solved=0; const firstTry=q.pairs.map(()=>true);
+  shuffle(q.pairs.map((_,i)=>i)).forEach(i=>{
+    const b=document.createElement('button'); b.className='mt term'; b.textContent=q.pairs[i][0]; b.dataset.i=i;
+    b.onclick=()=>{ if(b.classList.contains('done'))return; cl.querySelectorAll('.mt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=b; };
+    cl.appendChild(b);
+  });
+  shuffle(q.pairs.map((_,i)=>i)).forEach(i=>{
+    const b=document.createElement('button'); b.className='mt'; b.textContent=q.pairs[i][1]; b.dataset.i=i;
+    b.onclick=()=>{
+      if(b.classList.contains('done'))return;
+      if(!sel){alertFox("Tippe zuerst links auf einen Begriff!");return;}
+      if(sel.dataset.i===b.dataset.i){
+        sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel=null; solved++;
+        if(solved===q.pairs.length){const p=firstTry.filter(Boolean).length; finish(p,q.pairs.length,q.e+(p<q.pairs.length?' (Punkte gibt es für jede Verbindung, die beim ersten Versuch richtig war.)':''));}
+      } else {
+        firstTry[+sel.dataset.i]=false;
+        const s=sel; b.classList.add('bad'); s.classList.add('bad');
+        setTimeout(()=>{b.classList.remove('bad');s.classList.remove('bad');},450);
+      }
+    };
+    cr.appendChild(b);
+  });
+  wrap.appendChild(cl); wrap.appendChild(cr); body.appendChild(wrap);
+}
+
+function nextQ(){
+  qi++;
+  if(qi<LEVELS[cur].qs.length){renderQ();return;}
+  const max=lvlMax(LEVELS[cur]), pct=lvlPts/max;
+  const stars=pct>=0.9?3:pct>=0.6?2:1;
+  if(!results[cur]||lvlPts>results[cur].pts) results[cur]={pts:lvlPts,max,stars};
+  document.getElementById('doneTitle').textContent="Level "+(cur+1)+" geschafft!";
+  document.getElementById('doneStars').innerHTML=starsTxt(stars);
+  document.getElementById('doneTxt').innerHTML="Du hast <b>"+lvlPts+" von "+max+"</b> Punkten gesammelt.<br>"+
+    (stars===3?"Perfekt! Fips ist mächtig stolz auf dich! 🦊💛":stars===2?"Sehr gut! Willst du es nochmal für 3 Sterne versuchen? ⭐":"Gut gekämpft! Spiel das Level ruhig nochmal – Übung macht den Meister! 💪")+
+    (cur<LEVELS.length-1?"<br><br>🔓 Level "+(cur+2)+" ist jetzt freigeschaltet!":"");
+  updTop(); show('done'); confetti(stars===3?220:120);
+}
+
+function showCert(){
+  const pts=xpTotal(), max=LEVELS.reduce((s,l)=>s+lvlMax(l),0), st=results.reduce((s,r)=>s+r.stars,0);
+  document.getElementById('cName').textContent=name;
+  document.getElementById('cStars').textContent=st+" von "+(LEVELS.length*3)+" ⭐";
+  document.getElementById('cPts').textContent=pts+" von "+max+" Punkten";
+  document.getElementById('cBadge').textContent= st>=13?"🏆 Stadt-Expertin / Stadt-Experte":st>=9?"🥈 Stadt-Entdeckerin / Stadt-Entdecker":"🌱 Stadt-Neuling – weiter so!";
+  document.getElementById('cDate').textContent="Erdkunde Klasse 5 · "+new Date().toLocaleDateString('de-DE');
+  show('cert'); confetti(300);
+}
+
+/* Konfetti */
+const cv=document.getElementById('confetti'), cx=cv.getContext('2d'); let parts=[], anim=null;
+function size(){cv.width=innerWidth;cv.height=innerHeight;} addEventListener('resize',size); size();
+function confetti(n,x,y){
+  const cols=['#f6b800','#00a3b4','#e74c3c','#27ae60','#9b59b6','#ff8a3d'];
+  for(let i=0;i<n;i++) parts.push({x:x??Math.random()*cv.width,y:y??-20-Math.random()*cv.height*.3,vx:(Math.random()-.5)*(x!=null?10:3),vy:x!=null?-Math.random()*9-2:Math.random()*3+2,
+    s:Math.random()*7+5,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,life:0});
+  if(!anim) loop();
+}
+function miniBurst(){confetti(40,cv.width/2,cv.height*.55);}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.12;p.r+=p.vr;p.life++;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();});
+  parts=parts.filter(p=>p.y<cv.height+30&&p.life<400);
+  anim = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0,0,cv.width,cv.height), null);
+}
+document.getElementById('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')startGame();});
+</script>
+</body>
+</html>
